@@ -7,6 +7,7 @@ import { Landing, ForgotPassword } from './pages/PublicPages.jsx';
 import { workspacePages } from './navigation.js';
 import Dashboard from './pages/Dashboard.jsx';
 import { loadHealth } from './services/api.js';
+import './dashboard.css';
 
 function ConnectionStatus() {
   const health = useQuery({ queryKey:['health'], queryFn:loadHealth, retry:false });
@@ -25,10 +26,11 @@ export default function App() {
     try { localStorage.setItem('peakfit-theme', dark ? 'dark' : 'light'); } catch { /* Storage is optional. */ }
   }, [dark]);
   const ThemeIcon = dark ? Sun : Moon;
-  return <MotionConfig reducedMotion="user"><div className="shell">
-    <header className="masthead"><Link className="brand" to="/"><Mountain aria-hidden="true"/>PeakFit</Link>
+  const workspace = workspacePages.some(page => page.path === pathname);
+  return <MotionConfig reducedMotion="user"><div className={workspace ? 'fitness-shell' : 'shell'}>
+    {!workspace && <header className="masthead"><Link className="brand" to="/"><Mountain aria-hidden="true"/>PeakFit</Link>
       <nav aria-label="Site controls"><Link to="/status"><Activity size={16}/> API status</Link>
-      <button className="theme" aria-label="Dark mode" aria-pressed={dark} title={dark ? 'Use light mode' : 'Use dark mode'} onClick={() => setDark(!dark)}><ThemeIcon size={18}/></button></nav></header>
+      <button className="theme" aria-label="Dark mode" aria-pressed={dark} title={dark ? 'Use light mode' : 'Use dark mode'} onClick={() => setDark(!dark)}><ThemeIcon size={18}/></button></nav></header>}
     <main><Routes>
       <Route path="/" element={<Landing/>}/>
       <Route path="/forgot-password" element={<ForgotPassword/>}/>

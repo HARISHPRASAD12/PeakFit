@@ -1,8 +1,8 @@
-import React, { lazy, Suspense, useState } from 'react';
+import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, NavLink, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { LayoutDashboard, BookOpen, ChartNoAxesColumn, LogOut, Droplets, Dumbbell, Utensils, Scale, Plus, ArrowUpRight } from 'lucide-react';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
+import { BookOpen, CalendarDays, Droplets, Dumbbell, Utensils, Scale, Moon, Sun } from 'lucide-react';
 import { workspacePages as pages } from '../navigation.js';
 import { ProfilePage } from './ProfilePage.jsx';
 import { SchedulePage } from './SchedulePage.jsx';
@@ -10,11 +10,12 @@ import { AdvicePage } from './AdvicePage.jsx';
 import AccountForm from './AccountForm.jsx';
 import EntryForm from '../components/EntryForm.jsx';
 import ProgressPhotos from '../components/ProgressPhotos.jsx';
+import WorkspaceNav from '../components/WorkspaceNav.jsx';
+import FitnessOverview from '../components/FitnessOverview.jsx';
 
 import { api, journalQuery } from '../services/api.js';
-import { categories, today, dailyValue } from '../journal.js';
+import { categories, today } from '../journal.js';
 
-const WeeklyChart = lazy(() => import('../components/WeeklyChart.jsx'));
 const icons = { water:Droplets, workout:Dumbbell, meal:Utensils, weight:Scale };
 
 
@@ -32,6 +33,7 @@ function EntryList({ entries, limit }) {
 
 function Workspace({ user, path, onLogout, dark, setDark }) {
   const cache = useQueryClient();
+  const reduceMotion = useReducedMotion();
   const [params, setParams] = useSearchParams();
   const candidate = params.get('date') || '';
   const stamp = new Date(candidate + 'T00:00:00Z');
@@ -42,7 +44,6 @@ function Workspace({ user, path, onLogout, dark, setDark }) {
   const overview = path === '/dashboard';
   const usesDate = overview || !!page.kind || ['/journal','/progress'].includes(path);
   const entries = useQuery({...journalQuery(user.id,date),enabled:usesDate});
-  const navigate = useNavigate();
   const journal = path === '/journal';
   const progress = path === '/progress';
   async function signOut() {
@@ -53,26 +54,18 @@ function Workspace({ user, path, onLogout, dark, setDark }) {
     cache.invalidateQueries({queryKey:['journal',user.id]});
   }
 
-  return <div className="workspace"><aside><label className="mobile-pages">Go to page<select value={path} onChange={e=>navigate(e.target.value+search)}>{pages.map(p=><option key={p.path} value={p.path}>{p.title}</option>)}</select></label><nav aria-label="Fitness workspace">{pages.map(({path:to,title,icon:Icon}) =>
-    <NavLink key={to} to={to+search}><Icon size={18}/>{title}</NavLink>)}</nav>
-    <button className="logout" onClick={signOut}><LogOut size={17}/>Sign out</button></aside>
-    <div className="content">{error && <p role="alert">{error}</p>}
-      <header className="heading"><div>{overview && <p>Welcome back, {user.name}</p>}
-        <h1>{overview ? 'Daily overview' : page.title}</h1></div>
-        {usesDate && <label className="date">Journal date (IST)<input type="date" max={today()} value={date} onChange={e => e.target.validity.valid && e.target.value && setParams({date:e.target.value})}/></label>}</header>
-      <motion.div key={path} initial={{opacity:0}} animate={{opacity:1}} transition={{duration:0.18}}>
-      {(overview || progress) && <div className="metrics">{Object.entries(categories).map(([kind,item]) => {
-        const Icon = icons[kind];
-        const amount = entries.isSuccess ? dailyValue(entries.data, kind) : null;
-        return <article key={kind}><div className="metric-title"><span className={'entry-icon '+kind}><Icon size={18}/></span>{item.title}</div>
-          <strong>{amount?.toLocaleString('en-IN') ?? '—'} <small>{item.unit}</small></strong></article>;
-      })}</div>}
-      {(overview || progress) && <Suspense fallback={<p role="status">Opening chart…</p>}><WeeklyChart userId={user.id} date={date}/></Suspense>}
+  const ThemeIcon = dark ? Sun : Moon;
+  return <div className="fitness-workspace"><WorkspaceNav user={user} path={path} search={search} signOut={signOut}/>
+    <div className="fitness-content">{error && <p role="alert">{error}</p>}
+      <header className="workspace-heading"><h1>{overview ? 'Daily overview' : page.title}</h1>
+        <div className="heading-tools">{usesDate && <label className="journal-date" title="Select journal date (IST)"><CalendarDays size={16} aria-hidden="true"/><span aria-hidden="true">{new Date(date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}</span><input aria-label="Journal date (IST)" type="date" max={today()} value={date} onChange={e => e.target.validity.valid && e.target.value && setParams({date:e.target.value})}/></label>}
+        <button className="workspace-theme" aria-label="Dark mode" aria-pressed={dark} title={dark ? 'Use light mode' : 'Use dark mode'} onClick={() => setDark(!dark)}><ThemeIcon size={18}/></button></div></header>
+      <motion.div key={path} initial={reduceMotion ? false : {opacity:0,y:5}} animate={{opacity:1,y:0}} transition={{duration:reduceMotion ? 0 : 0.2}}>
+      {(overview || progress) && <FitnessOverview user={user} date={date} overview={overview} onDate={day => setParams({date:day})}/>}
       {(overview || journal) && <div className={journal ? 'journal-columns' : 'recent'}>{journal && <EntryForm onSave={saved}/>}
-        <section className="sheet"><div className="panel-heading"><h2>{journal ? 'Daily entries' : 'Recent entries'}</h2>
-          {(overview || progress) && <Link className="button" to={'/journal'+search}><Plus size={15}/>Log entry</Link>}</div>
+        <section className="sheet entry-panel"><div className="panel-heading"><h2><BookOpen size={19}/>{journal ? 'Daily entries' : 'Recent entries'}</h2>
+          {overview && <Link className="text-link" to={'/journal'+search}>Open journal</Link>}</div>
           <EntryList entries={entries} limit={journal ? undefined : 3}/>
-          {(overview || progress) && entries.data?.length > 3 && <Link className="switch" to={'/journal'+search}>View all entries <ArrowUpRight size={14}/></Link>}
         </section></div>}
       {page.kind && <div className="feature-grid"><EntryForm key={page.kind} fixedKind={page.kind} onSave={saved}/><section className="sheet"><h2>{date} · {categories[page.kind].title}</h2>
         <EntryList entries={{...entries,data:entries.data?.filter(row=>row.kind===page.kind)}}/>

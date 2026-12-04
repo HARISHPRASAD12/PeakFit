@@ -1,0 +1,127 @@
+.fitness-shell {
+  --bg:#f5f7f6; --panel:#fff; --ink:#182620; --muted:#586a60; --line:#dbe4de;
+  --accent:#215f43; --chart:#377d54; --soft:#eaf3ec; --lime:#d5f3a5;
+  background:var(--bg); color:var(--ink); min-height:100dvh;
+  font-family:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;
+}
+@property --completion {syntax:"<percentage>";inherits:false;initial-value:0%}
+[data-theme=dark] .fitness-shell {
+  --bg:#121916; --panel:#1c2620; --ink:#eef4ee; --muted:#aec0b2; --line:#35463a;
+  --accent:#b6e49c; --chart:#a1db9e; --soft:#293c2d;
+}
+.fitness-workspace {display:grid;grid-template-columns:224px minmax(0,1fr);max-width:1800px;margin:auto;min-height:100dvh}
+.fitness-nav {align-self:start;position:sticky;top:0;display:flex;flex-direction:column;gap:0;padding:0;height:100dvh;max-height:100dvh;overflow:hidden;border-right:1px solid var(--line);background:var(--panel);z-index:3}
+.rail-top {display:flex;align-items:center;justify-content:space-between;padding:27px 22px 22px}
+.fitness-nav .rail-brand {display:inline-flex;align-items:center;gap:10px;padding:0;border-radius:6px;background:transparent;color:var(--ink);font-size:1.75rem;font-weight:760;letter-spacing:-.075em}
+.brand-mark {display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,#23563b,#0c3224);color:#d9f6ac}
+.rail-body {flex:1;display:flex;flex-direction:column;min-height:0}
+.fitness-nav nav {display:block;overflow:auto;min-height:0;scrollbar-width:thin;padding:0 13px 12px}
+.rail-group + .rail-group {margin-top:17px}
+.rail-group h2 {margin:0 12px 6px;color:var(--muted);font-size:.75rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase}
+.rail-group a,.fitness-nav .rail-status {display:flex;align-items:center;gap:11px;min-height:36px;margin:2px 0;padding:7px 12px;font-size:.9rem;font-weight:550;border-radius:9px;color:var(--muted);line-height:1.2}
+.rail-group a.active {background:var(--soft);color:var(--accent);font-weight:700}
+.rail-group a i {width:6px;height:6px;margin-left:auto;background:var(--chart);border-radius:50%}
+.fitness-nav .rail-status {font-size:.8rem;margin-top:10px}
+.rail-account {display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding:12px 15px;border-top:1px solid var(--line)}
+.rail-account a {display:flex;align-items:center;gap:9px;min-width:0;padding:2px;color:var(--ink);font-size:.86rem}
+.rail-account a>span:last-child {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.user-initials {display:grid;place-items:center;flex:none;width:33px;height:33px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:750}
+.rail-account .rail-signout,.fitness-nav .rail-toggle {display:grid;place-items:center;min-height:40px;min-width:40px;padding:7px;color:var(--muted);background:transparent}
+.fitness-nav .rail-toggle {display:none}
+.fitness-content {min-width:0;width:100%;max-width:1480px;padding:clamp(20px,2.2vw,38px) clamp(20px,3.2vw,58px) 50px}
+.workspace-heading,.heading-tools,.stat-heading,.stat-bottom,.trend-grid .panel-heading,.entry-panel .panel-heading,.entry-panel h2 {display:flex;align-items:center}
+.workspace-heading {justify-content:space-between;gap:14px;margin:0 0 20px}
+.workspace-heading h1 {font-size:clamp(1.6rem,2.4vw,2.4rem);letter-spacing:-.055em;line-height:1.15;font-weight:720}
+.heading-tools {gap:8px;flex-shrink:0}
+.journal-date,.workspace-theme {display:flex;align-items:center;justify-content:center;gap:7px;height:38px;margin:0;padding:0 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;font-size:.86rem;font-weight:600}
+.journal-date {position:relative;overflow:hidden;cursor:pointer}
+.journal-date:focus-within {outline:3px solid var(--chart);outline-offset:2px}
+.journal-date input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.journal-date input::-webkit-calendar-picker-indicator {position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.workspace-theme {width:38px;padding:0}
+.overview-grid {display:grid;gap:clamp(14px,1.5vw,22px)}
+.welcome-banner {display:flex;align-items:center;isolation:isolate;position:relative;overflow:hidden;min-height:clamp(198px,17vw,260px);border-radius:22px;background:#1d3c30;color:#fff}
+.welcome-banner::before,.welcome-banner::after {content:"";position:absolute;inset:0;z-index:-1}
+.welcome-banner::before {background:url("/images/training-ridge.webp") center 56% / cover no-repeat}
+.welcome-banner::after {background:linear-gradient(90deg,rgba(11,35,26,.94) 0%,rgba(13,36,27,.82) 30%,rgba(13,36,27,.28) 60%,rgba(13,36,27,.03) 82%)}
+.banner-copy {max-width:64%;padding:25px clamp(22px,3vw,46px)}
+.banner-copy .banner-date {font-size:.76rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#d1ebbf;margin:0 0 8px}
+.banner-copy h2 {font-size:clamp(1.95rem,3.3vw,3.6rem);font-weight:680;letter-spacing:-.062em;line-height:1.07;overflow-wrap:anywhere;text-wrap:balance}
+.banner-copy h2 span {color:#e0f5c6}
+.banner-copy p {font-size:.95rem;color:#e9f0e8;line-height:1.4;margin-top:8px}
+.hero-log {display:inline-flex;gap:7px;align-items:center;min-height:37px;padding:8px 14px;margin-top:17px;border-radius:9px;color:#193922;background:var(--lime);font-size:.88rem;font-weight:700}
+.hero-log:hover {background:#e3ffb9}
+.metric-deck {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.2vw,18px)}
+.stat-workout {--metric-color:#4b8656;--metric-soft:#e5f2df}
+.stat-meal {--metric-color:#ad6336;--metric-soft:#fbecdf}
+.stat-water {--metric-color:#357f86;--metric-soft:#e1f2f0}
+.stat-weight {--metric-color:#74619b;--metric-soft:#eeeaf6}
+[data-theme=dark] .stat-workout {--metric-color:#abd799;--metric-soft:#2b4330}
+[data-theme=dark] .stat-meal {--metric-color:#eab288;--metric-soft:#44382d}
+[data-theme=dark] .stat-water {--metric-color:#88cfcb;--metric-soft:#273f41}
+[data-theme=dark] .stat-weight {--metric-color:#c5b5e5;--metric-soft:#373246}
+.stat-tile,.dash-card,.fitness-content .sheet {border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 2px 7px #1e402505;min-width:0}
+.stat-tile {display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:clamp(12px,1.4vw,21px)}
+.stat-tile[aria-pressed=true] {border-color:var(--metric-color);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--metric-color) 15%,transparent)}
+.stat-heading {gap:9px;font-size:.9rem;font-weight:620}
+.stat-heading i {display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:var(--metric-soft);color:var(--metric-color)}
+.stat-value {margin:13px 0 5px;font-size:clamp(1.65rem,2.1vw,2.3rem);line-height:1.1;font-weight:710;letter-spacing:-.06em;overflow-wrap:anywhere}
+.stat-value small {font-size:.85rem;color:var(--muted);font-weight:550;letter-spacing:0}
+.stat-bottom {justify-content:space-between;gap:5px;margin-top:auto;font-size:.76rem;font-weight:500;color:var(--muted)}
+.mini-bars {height:22px;display:flex;align-items:flex-end;gap:3px}
+.mini-bars i {display:block;width:4px;border-radius:3px;background:var(--metric-color);opacity:.7}
+.mini-bars i.missing {background:var(--line);opacity:1}
+.trend-grid {display:grid;grid-template-columns:minmax(0,1.95fr) minmax(230px,1fr);gap:clamp(12px,1.4vw,20px);align-items:start}
+.dash-card,.fitness-content .sheet {padding:clamp(18px,1.8vw,28px)}
+.dash-card h2,.fitness-content .sheet h2 {font-size:clamp(1.12rem,1.4vw,1.42rem);font-weight:680;letter-spacing:-.035em}
+.card-caption {margin-top:5px;color:var(--muted);font-size:.84rem}
+.trend-panel .panel-heading {margin:0;gap:10px;align-items:flex-start;justify-content:space-between}
+.trend-select {position:relative;display:block;margin:0}
+.trend-select select {appearance:none;width:100%;padding:7px 28px 7px 10px;min-height:36px;border-radius:8px;background:var(--bg);font-size:.83rem}
+.trend-select svg {position:absolute;top:50%;right:8px;transform:translateY(-50%);pointer-events:none}
+.trend-plot {position:relative;width:100%;height:155px;margin:14px 0 10px}
+.plot-empty,.trend-wait {color:var(--muted);font-size:.88rem}
+.plot-empty {position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);max-width:90%;width:max-content;margin:0;padding:7px 12px;border-radius:8px;background:var(--panel);text-align:center}
+.trend-panel details {padding-top:9px;font-size:.79rem}
+.consistency {align-self:stretch;display:flex;flex-direction:column;align-items:stretch}
+.week-ring {display:grid;place-items:center;align-self:center;flex:none;width:111px;aspect-ratio:1;margin:16px auto;background:conic-gradient(from -90deg,var(--chart) var(--completion),var(--soft) 0);border-radius:50%}
+.week-ring>div {display:flex;flex-direction:column;align-items:center;justify-content:center;width:calc(100% - 16px);height:calc(100% - 16px);border-radius:50%;background:var(--panel)}
+.week-ring strong {font-size:1.85rem;line-height:1.05;letter-spacing:-.05em}
+.week-ring strong span {font-size:1rem;color:var(--muted)}.week-ring small {margin-top:4px;font-size:.72rem;color:var(--muted)}
+.day-strip {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:auto}
+.day-strip button {display:grid;justify-items:center;gap:5px;padding:3px 0;background:transparent;color:var(--muted);font-size:.73rem;font-weight:550}
+.day-strip i {display:grid;place-items:center;width:21px;height:21px;background:var(--bg);border:1px solid var(--line);border-radius:50%}
+.day-strip .is-logged i {background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.day-strip i>span {width:3px;height:3px;background:var(--muted);border-radius:50%}
+.day-strip [aria-pressed=true] i {outline:2px solid var(--chart);outline-offset:2px}
+.fitness-content .recent,.overview-grid+.sheet {margin-top:clamp(14px,1.5vw,22px)}
+.entry-panel h2 {gap:9px}.entry-panel h2 svg {color:var(--chart)}
+.text-link {color:var(--accent);font-size:.87rem;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.fitness-shell>main>p,.fitness-shell>main>.sheet {margin:5vh auto;padding:20px;max-width:650px}
+@media (min-width:1600px){.fitness-workspace{grid-template-columns:245px minmax(0,1fr)}.trend-plot{height:200px}}
+@media (max-width:1120px){.fitness-workspace{grid-template-columns:188px minmax(0,1fr)}.rail-top{padding:22px 17px}.rail-group a{gap:8px}.fitness-content{padding:20px}.stat-heading{gap:6px}.trend-grid{grid-template-columns:minmax(0,1.65fr) minmax(215px,1fr)}}
+@media (max-width:920px){.metric-deck{grid-template-columns:repeat(2,minmax(0,1fr))}.banner-copy{max-width:74%}.trend-grid{grid-template-columns:minmax(0,1fr) minmax(200px,.8fr)}.trend-panel .panel-heading{flex-wrap:wrap}.stat-value{margin:9px 0 2px}}
+@media (max-width:760px){
+  .fitness-workspace{display:block}.fitness-nav{position:relative;height:auto;max-height:none;border:0;border-bottom:1px solid var(--line);display:block}
+  .rail-top{padding:9px 16px}.fitness-nav .rail-brand{font-size:1.5rem}.brand-mark{width:32px;height:32px;border-radius:10px}
+  .fitness-nav .rail-toggle{display:grid}.rail-body{display:none}.rail-body.is-open{display:flex;max-height:70dvh}
+  .fitness-nav nav{padding:6px 16px 10px}.rail-group a{min-height:42px}.rail-group+.rail-group{margin-top:12px}
+  .fitness-content{padding:18px 16px 32px}.workspace-heading{gap:9px;margin-bottom:15px}.workspace-heading h1{font-size:1.65rem}
+  .heading-tools{gap:5px}.journal-date{font-size:.76rem;padding:0 8px}.heading-tools button{width:35px}
+  .welcome-banner{min-height:190px;border-radius:16px}.banner-copy{padding:22px;max-width:75%}
+  .trend-grid{grid-template-columns:minmax(0,1.4fr) minmax(185px,.9fr)}
+}
+@media (max-width:580px){
+  .trend-grid{grid-template-columns:minmax(0,1fr)}.metric-deck{gap:9px}.stat-tile{padding:12px;border-radius:13px}.stat-heading{font-size:.8rem}
+  .banner-copy{max-width:87%;padding:20px}.banner-copy h2{font-size:2rem}.banner-copy p{font-size:.86rem;max-width:30ch}
+  .welcome-banner::before{background-position:62% center}.welcome-banner::after{background:linear-gradient(90deg,#0b231ae8,#102b1ec9 46%,#102b1e36)}
+  .consistency{display:grid;grid-template-columns:auto 1fr;column-gap:17px;align-items:center}
+  .consistency h2,.consistency .card-caption,.consistency .day-strip{grid-column:2}.consistency h2{align-self:end}
+  .consistency .card-caption{align-self:start;margin-top:2px}.week-ring{grid-column:1;grid-row:1 / 4;width:89px;margin:0}
+  .day-strip{margin-top:7px}.day-strip button{font-size:.68rem}.workspace-heading{flex-wrap:wrap}.workspace-heading h1{font-size:1.5rem}
+}
+@media (prefers-reduced-motion:no-preference){
+  .hero-log,.stat-tile,.rail-group a {transition:transform .18s ease,background-color .18s ease,border-color .18s ease}
+  .hero-log:hover {transform:translateY(-1px)}.mini-bars i{transition:height .28s ease}.week-ring{transition:--completion .45s ease}
+}
+@media (max-width:375px){.consistency .day-strip{grid-column:1 / -1;margin-top:12px}.week-ring{grid-row:1 / 3}.day-strip button{min-height:42px}}

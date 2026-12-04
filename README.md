@@ -106,7 +106,7 @@ Use Node.js 22.12 or newer. From the repository root, run `npm.cmd ci` to instal
 | apps/web/src/services/api.js | API transport and account-scoped query keys |
 | apps/web/src/style.css | Desktop sidebar, mobile navigation, colours and reduced-motion behaviour |
 
-Sign in, open **Daily journal** and save an entry. **Overview** shows totals for the selected day and the latest recorded weight that day. **Progress** shows a seven-day window ending on the selected date. Use the metric selector to change charts or expand **View daily values** for exact numbers. Missing records appear as gaps. The calendar uses India Standard Time. Dark mode is saved on the current browser.
+Sign in and open **Overview** (`/dashboard`). Select a metric card to explore its seven-day trend, or open **View daily values** for the numbers behind the chart. **Weekly consistency** counts the days with a journal entry. Select a weekday to inspect that date. **Log an entry** opens today's journal. Missing measurements appear as gaps, and body weight shows the latest measurement on the selected day. Dates use India Standard Time. The theme button saves your light or dark preference on this browser.
 
 Run `npm.cmd run build` to produce the deployable frontend in `apps/web/dist`.
 
