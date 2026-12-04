@@ -63,7 +63,7 @@ Unknown routes return HTTP 404 and `{"error":{"code":"NOT_FOUND","message":"Rout
 
 ## HTTP module boundaries
 
-The current journal adds /api/auth/register, /api/auth/login, /api/auth/me, /api/auth/logout and /api/journal to the operational endpoints. The API validates each session against its stored digest and assigns the owner on the server. The table below describes the longer-term module design, including planned JWT and refresh-token support.
+The current API issues signed JWTs in HttpOnly cookies. It verifies the signature, issuer, audience and expiry, then checks the stored session digest before reading or modifying an owner's records. The same session protects the journal, wellness and private progress-photo routes. The longer-term design below includes refresh-token rotation.
 
 | Owner | Route families | Responsibilities |
 | --- | --- | --- |

@@ -9,6 +9,7 @@ import { SchedulePage } from './SchedulePage.jsx';
 import { AdvicePage } from './AdvicePage.jsx';
 import AccountForm from './AccountForm.jsx';
 import EntryForm from '../components/EntryForm.jsx';
+import ProgressPhotos from '../components/ProgressPhotos.jsx';
 
 import { api, journalQuery } from '../services/api.js';
 import { categories, today, dailyValue } from '../journal.js';
@@ -80,6 +81,7 @@ function Workspace({ user, path, onLogout, dark, setDark }) {
       {['/profile','/assessment','/settings'].includes(path) && <ProfilePage key={path} user={user} assessment={path==='/assessment'} settings={path==='/settings'} dark={dark} setDark={setDark}/>}
       {['/workouts','/sleep'].includes(path) && <SchedulePage key={path} user={user} sleep={path==='/sleep'}/>}
       {['/coach','/recipes'].includes(path) && <AdvicePage key={path} user={user} recipe={path==='/recipes'}/>}
+      {progress && <ProgressPhotos userId={user.id}/>}
       </motion.div></div></div>;
 }
 
@@ -94,7 +96,7 @@ export default function Dashboard({ path, dark, setDark }) {
   if (account.data) {
     if (!pages.some(item => item.path === path)) return <Navigate to={path === '/signup' ? '/assessment' : destination} replace/>;
     return <Workspace key={account.data.id} user={account.data} path={path} dark={dark} setDark={setDark} onLogout={() => {
-      cache.removeQueries({predicate:q=>['journal','profile','plans','sleep'].includes(q.queryKey[0])}); cache.setQueryData(['account'],null); navigate('/login',{replace:true});
+      cache.removeQueries({predicate:q=>['journal','profile','plans','sleep','photos'].includes(q.queryKey[0])}); cache.setQueryData(['account'],null); navigate('/login',{replace:true});
     }}/>;
   }
   if (pages.some(item => item.path === path)) return <Navigate to="/login" state={{returnTo:path}} replace/>;

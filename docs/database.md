@@ -28,5 +28,7 @@ Remove-Item Env:PEAKFIT_TEST_MONGODB_URI
 
 The round-trip suite writes clearly marked fixtures to a temporary database and verifies indexes, private query filters, date and interval validation, and persistence. The GitHub Actions configuration runs these tests against MongoDB 7 in CI.
 
-Production starts with automatic index creation disabled. Once `MONGODB_URI` is set for the intended database, run `npm.cmd run db:indexes -w @peakfit/api` before starting the API. The command creates declared indexes without dropping other indexes or documents.
+Production starts with automatic collection and index creation disabled. Once `MONGODB_URI` points to the intended database, run `npm.cmd run db:indexes -w @peakfit/api` before starting the API. This creates indexes, installs BSON collection validators and retains additional independently configured validation clauses. MongoDB checks incoming inserts and updates, including writes made outside Mongoose. Existing documents are checked on their next write. Use a database preparation account with `collMod`, collection creation and index creation permissions.
+
+ProgressPhoto stores a sanitized JPEG per owner and slot, with a unique index on both fields. RateBucket stores expiring, keyed counters for authentication attempts and photo uploads. All API instances share these counters. Each process also applies a general IP limit of 240 requests per minute.
 Load and validate full documents when editing records with cross-field constraints, including source identifiers, sleep duration and session boundaries.

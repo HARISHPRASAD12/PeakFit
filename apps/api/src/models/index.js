@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
+import { collectionValidator } from './validation.js';
 
 const { Schema } = mongoose;
+mongoose.set('runValidators', true);
 const embedded = (fields) => new Schema(fields, { _id: false, strict: 'throw' });
 const documentSchema = (fields) => new Schema(fields, { timestamps: true, strict: 'throw' });
 const reference = (ref, required = true) => ({ type: Schema.Types.ObjectId, ref, required });
@@ -8,11 +10,13 @@ const text = (maxlength, required = true) => ({ type: String, trim: true, maxlen
 const quantity = (min, max, required = true) => ({ type: Number, min, max, required });
 const integer = (min, max, required = true) => ({
   ...quantity(min, max, required),
+  wholeNumber: true,
   validate: { validator: Number.isInteger, message: 'Use a whole number.' },
 });
 const choice = (values, required = true) => ({ type: String, enum: values, required });
 const list = (item, maximum, minimum = 0) => ({
   type: [item],
+  minItems: minimum, maxItems: maximum,
   default: () => [],
   validate: {
     validator: (items) => items.length >= minimum && items.length <= maximum,
@@ -86,22 +90,43 @@ const user = documentSchema({
   name: text(120),
   email: { ...text(254), lowercase: true, match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
   lastAdviceAt: { type: Date, select: false },
-  resetDigest: { type: String, select: false },
+  resetDigest: { type: String, select: false, match: /^[a-f0-9]{64}$/ },
   resetExpiresAt: { type: Date, select: false },
-  passwordHash: { ...text(512), select: false },
-  sessionDigest: { type: String, select: false },
+  passwordHash: { ...text(512), select: false, match: /^(?:\$2[ab]\$\d{2}\$[./A-Za-z0-9]{53}|(?:scrypt-v2:)?[a-f0-9]{32}\.[a-f0-9]{128})$/ },
+  sessionDigest: { type: String, select: false, match: /^[a-f0-9]{64}$/ },
   sessionExpiresAt: { type: Date, select: false },
   role: { ...choice(['user', 'admin']), default: 'user' },
   profile,
   preferences: embedded({
     aiDataConsent: { type: Boolean, default: false },
-    theme: { ...choice(['system', 'light', 'dark']), default: 'system' },
+    theme: { ...choice(['system', 'light', 'dark'], false), default: 'system' },
     hydrationReminderTimes: list({ type: String, match: /^(?:[01]\d|2[0-3]):[0-5]\d$/ }, 12),
   }),
   onboardedAt: Date,
 });
 user.index({ sessionDigest: 1 }, { sparse: true });
 user.index({ email: 1 }, { unique: true });
+user.set('toJSON', { transform(_doc, data) {
+  for (const key of ['passwordHash', 'resetDigest', 'resetExpiresAt', 'sessionDigest', 'sessionExpiresAt', 'lastAdviceAt']) delete data[key];
+  return data;
+} });
+
+export const photoSlots = ['before', 'after'];
+const progressPhoto = documentSchema({
+  userId: reference('User'),
+  slot: choice(photoSlots),
+  image: { type: Buffer, required: true, select: false, validate(bytes) {
+    const length = bytes instanceof mongoose.mongo.Binary ? bytes.length() : bytes.length;
+    return length > 0 && length <= 2 * 1024 * 1024;
+  } },
+});
+progressPhoto.index({ userId: 1, slot: 1 }, { unique: true });
+
+const rateBucket = new Schema({
+  _id: { type: String, required: true, match: /^[a-f0-9]{64}$/ },
+  count: integer(1, Number.MAX_SAFE_INTEGER),
+  expiresAt: { type: Date, required: true, expires: 0 },
+}, { strict: 'throw', versionKey: false });
 
 const fitnessGoal = documentSchema({
   userId: reference('User'),
@@ -273,6 +298,8 @@ const conversation = ownedHistory({
 
 export const schemas = Object.freeze({
   User: user,
+  ProgressPhoto: progressPhoto,
+  RateBucket: rateBucket,
   WorkoutPlan: ownedHistory({ scheduledAt: instant, title: text(100), durationMinutes: integer(1, 1440), completed: { type: Boolean, default: false } }, 'scheduledAt'),
   FitnessGoal: fitnessGoal,
   FoodItem: foodItem,
@@ -293,5 +320,9 @@ export function registerModels(connection = mongoose.connection) {
     name,
     connection.models[name] ?? connection.model(name, schema),
   ]));
+}
+
+for (const [name, schema] of Object.entries(schemas)) {
+  schema.set('collectionOptions', { validator: collectionValidator(schema, name) });
 }
 

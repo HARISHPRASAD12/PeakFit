@@ -1,4 +1,11 @@
 openapi: 3.1.0
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: peakfit_session
+      description: Signed JWT checked against the current account session.
 info:
   title: PeakFit API
   version: 0.1.0
@@ -59,17 +66,20 @@ paths:
         "401": { description: Invalid credentials }
   /auth/me:
     get:
+      security: [{ session: [] }]
       summary: Read the current account display name
       responses:
         "200": { description: Current account }
         "401": { description: Sign-in required }
   /auth/logout:
     post:
+      security: [{ session: [] }]
       summary: Revoke the current session
       responses:
         "204": { description: Signed out }
   /journal:
     get:
+      security: [{ session: [] }]
       summary: Read the signed-in user's daily journal, newest first
       parameters:
         - name: date
@@ -81,6 +91,7 @@ paths:
         "200": { description: Array of entries with id, kind, time, value and optional label }
     post:
       summary: Log water, workout, meal or weight for the current account
+      security: [{ session: [] }]
       requestBody:
         required: true
         content:
@@ -100,3 +111,36 @@ paths:
       responses:
         "201": { description: Saved entry identifier }
         "400": { description: Invalid entry }
+  /photos:
+    get:
+      security: [{ session: [] }]
+      summary: List the current user's photo slots and update times
+      responses:
+        "200": { description: Private photo metadata }
+  /photos/{slot}:
+    parameters:
+      - { name: slot, in: path, required: true, schema: { enum: [before, after] } }
+    get:
+      security: [{ session: [] }]
+      summary: Read one private progress photo
+      responses:
+        "200": { description: Sanitized JPEG, content: { image/jpeg: {} } }
+        "404": { description: No photo in this slot }
+    put:
+      security: [{ session: [] }]
+      summary: Add or replace a private progress photo
+      requestBody:
+        required: true
+        content:
+          image/png: {}
+          image/jpeg: {}
+      responses:
+        "204": { description: Saved }
+        "413": { description: Image exceeds 4 MiB }
+        "415": { description: Unsupported or invalid image }
+        "429": { description: Upload limit reached }
+    delete:
+      security: [{ session: [] }]
+      summary: Remove a private progress photo
+      responses:
+        "204": { description: Slot cleared }

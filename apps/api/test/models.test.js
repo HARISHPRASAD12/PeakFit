@@ -4,7 +4,7 @@ import test from 'node:test';
 import mongoose from 'mongoose';
 import { registerModels } from '../src/models/index.js';
 
-const profile = { name: 'Database test', email: 'Test@Example.com', passwordHash: 'test-fixture' };
+const profile = { name: 'Database test', email: 'Test@Example.com', passwordHash: '0'.repeat(32) + '.' + '1'.repeat(128) };
 const start = new Date('2025-01-01T05:00:00Z');
 const end = new Date('2025-01-01T06:00:00Z');
 const serving = { label: 'katori', grams: 120 };

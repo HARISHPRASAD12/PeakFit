@@ -31,4 +31,17 @@ export function journalQuery(userId, day) {
   };
 }
 
+export async function photoRequest(slot, method, file, signal) {
+  try {
+    const result = await http.request({
+      url: 'photos/' + slot, method, data: file, signal,
+      headers: file ? { 'Content-Type': file.type } : undefined,
+      responseType: method === 'GET' ? 'blob' : 'json',
+    });
+    return result.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.error?.message || 'Unable to access this photo. Please try again.');
+  }
+}
+
 
