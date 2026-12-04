@@ -1,0 +1,102 @@
+openapi: 3.1.0
+info:
+  title: PeakFit API
+  version: 0.1.0
+servers:
+  - url: http://localhost:3001/api
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: Check API liveness
+      responses:
+        "200":
+          description: API process is serving HTTP
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status: { const: ok }
+                  service: { const: peakfit-api }
+  /ready:
+    get:
+      operationId: readiness
+      summary: Check database readiness
+      responses:
+        "200":
+          description: MongoDB is connected
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, database]
+                properties:
+                  status: { const: ready }
+                  database: { const: connected }
+        "503":
+          description: MongoDB is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, database]
+                properties:
+                  status: { const: unavailable }
+                  database: { enum: [disconnected, not_configured] }
+  /auth/register:
+    post:
+      summary: Create an account with name, email and password and issue a session cookie
+      responses:
+        "201": { description: Account created }
+        "409": { description: Email already registered }
+  /auth/login:
+    post:
+      summary: Exchange email and password for a seven-day session cookie
+      responses:
+        "200": { description: Signed in }
+        "401": { description: Invalid credentials }
+  /auth/me:
+    get:
+      summary: Read the current account display name
+      responses:
+        "200": { description: Current account }
+        "401": { description: Sign-in required }
+  /auth/logout:
+    post:
+      summary: Revoke the current session
+      responses:
+        "204": { description: Signed out }
+  /journal:
+    get:
+      summary: Read the signed-in user's daily journal, newest first
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+          description: Calendar date in Asia/Kolkata
+      responses:
+        "200": { description: Array of entries with id, kind, time, value and optional label }
+    post:
+      summary: Log water, workout, meal or weight for the current account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, value]
+              properties:
+                kind: { enum: [water, workout, meal, weight] }
+                value: { type: number, description: "Millilitres, minutes, kilocalories or kilograms according to kind" }
+                label: { type: string, description: Required for workout and meal }
+                meal: { enum: [breakfast, lunch, dinner, snack] }
+                grams: { type: number }
+                protein: { type: number }
+                carbs: { type: number }
+                fat: { type: number }
+      responses:
+        "201": { description: Saved entry identifier }
+        "400": { description: Invalid entry }

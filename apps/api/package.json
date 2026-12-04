@@ -1,0 +1,2 @@
+{"name":"@peakfit/api","private":true,"type":"module","scripts":{"dev":"node --env-file-if-exists=.env --watch src/server.js","start":"node --env-file-if-exists=.env src/server.js","test":"node --test","db:indexes":"node --env-file-if-exists=.env src/create-indexes.js"},"dependencies":{"cors":"^2.8.5","express":"^5.1.0","helmet":"^8.1.0","mongoose":"^8.19.0"}}
+

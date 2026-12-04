@@ -1,0 +1,46 @@
+name: PeakFit checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1})'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+        env:
+          PEAKFIT_TEST_MONGODB_URI: mongodb://127.0.0.1:27017/peakfit_test
+      - run: npm run build
+  android-starter:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Flutter
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch 3.27.1 https://github.com/flutter/flutter.git "${{ runner.temp }}/peakfit-flutter"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "${{ runner.temp }}/peakfit-flutter/bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - run: ./apps/mobile/bootstrap.ps1
+      - run: flutter analyze
+        working-directory: apps/mobile
+      - run: flutter test
+        working-directory: apps/mobile
+
